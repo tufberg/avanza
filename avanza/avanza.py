@@ -276,10 +276,20 @@ class Avanza:
 
         return self.__call(HttpMethod.GET, Route.FUND_PATH.value.format(fund_id))
 
-    def get_stock_info(self, stock_id: str) -> StockInfo:
-        """Returns info about a stock"""
+    def get_stock_info(self, stock_id: str) -> MarketData:
+        """Returns info about a stock.
 
-        return self.get_instrument(InstrumentType.STOCK, stock_id)
+        NOTE: The historical ``/_api/market-guide/stock/{id}`` endpoint
+        (INSTRUMENT_PATH, used by ``get_instrument``) started returning 404
+        for stocks around 2026-12-10 — Avanza retired that route server-side
+        (see upstream Qluxzz/avanza issue #148). We now read the same
+        orderbook id from ``/_api/trading-critical/rest/marketdata/{id}``
+        (the live namespace Avanza still serves), which returns the quote
+        (``last``/``buy``/``sell``) plus order depth. Callers that only need
+        the quote — which is what the trading executor reads — get it here.
+        """
+
+        return self.get_market_data(stock_id)
 
     def get_certificate_info(self, certificate_id: str) -> CertificateInfo:
         """Returns info about a certificate"""

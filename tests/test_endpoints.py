@@ -117,10 +117,13 @@ class ReturnModelTest(unittest.TestCase):
             self.fail(e)
 
     def test_stock_info(self):
+        # get_stock_info now reads /_api/trading-critical/rest/marketdata/{id}
+        # (the old market-guide/stock route was retired by Avanza ~2026-12-10),
+        # so it returns a MarketData payload, not a StockInfo payload.
         stock_info = get_or_cache(self.avanza.get_stock_info, ["185896"])  # Netflix
 
         try:
-            StockInfo.model_validate(stock_info, strict=True)
+            MarketData.model_validate(stock_info, strict=True)
         except ValidationError as e:
             self.fail(e)
 
